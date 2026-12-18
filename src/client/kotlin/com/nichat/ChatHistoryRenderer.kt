@@ -13,6 +13,7 @@ object ChatHistoryRenderer {
     fun render(
         context: GuiGraphicsExtractor,
         client: Minecraft,
+        messages: List<DisplayMessage>,
         logBottomY: Int,
         scrollOffset: Double,
         opacity: Float,
@@ -38,7 +39,7 @@ object ChatHistoryRenderer {
 
         val blocks = MessageLayoutCache.getBlocks(
             font,
-            NiChatClient.allMessages,
+            messages,
             maxTextWidth,
             config.logHeadSize,
             config.logHeadTextSpacing,

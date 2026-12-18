@@ -294,6 +294,7 @@ public abstract class ChatScreenMixin extends Screen {
         ChatHistoryRenderer.render(
                 context,
                 this.nichat_mc,
+                NiChatClient.getAllMessages(),
                 MessageLayout.logBottomY(this.input.getY(), this.height),
                 this.scrollOffset,
                 this.nichat_openProgress,

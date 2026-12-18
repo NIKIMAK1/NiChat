@@ -9,7 +9,7 @@ object ChatScreenAnimation {
     const val SLIDE_OFFSET_PX = 12f
     private const val INPUT_TEXT_COLOR = 0xFFE0E0E0.toInt()
 
-    private var closing = false
+    private var closingMessages: List<DisplayMessage>? = null
     private var closeStartNano = 0L
     private var closeStartVisibility = 0f
     private var closeLogBottomY = 0
@@ -26,15 +26,19 @@ object ChatScreenAnimation {
     @JvmStatic
     fun takeCloseVisibility(): Float {
         val visibility = closeVisibility(System.nanoTime())
-        closing = false
+        closingMessages = null
         return visibility
     }
 
     @JvmStatic
     fun startClosing(openVisibility: Float, logBottomY: Int, scrollOffset: Double, inputText: String) {
         openProgress = 0f
-        if (openVisibility <= 0f) return
-        closing = true
+        if (openVisibility <= 0f) {
+            closingMessages = null
+            return
+        }
+        // Messages received after closing belong to the HUD, not the fading history.
+        closingMessages = synchronized(NiChatClient.allMessages) { NiChatClient.allMessages.toList() }
         closeStartNano = System.nanoTime()
         closeStartVisibility = openVisibility
         closeLogBottomY = logBottomY
@@ -44,9 +48,10 @@ object ChatScreenAnimation {
 
     @JvmStatic
     fun renderClosing(context: GuiGraphicsExtractor, client: Minecraft): Float {
+        val messages = closingMessages ?: return 0f
         val visibility = closeVisibility(System.nanoTime())
         if (visibility <= 0f) {
-            closing = false
+            closingMessages = null
             return 0f
         }
 
@@ -54,7 +59,7 @@ object ChatScreenAnimation {
         context.pose().pushMatrix()
         context.pose().translate(0f, offsetFor(progress))
 
-        ChatHistoryRenderer.render(context, client, closeLogBottomY, closeScrollOffset, progress, null)
+        ChatHistoryRenderer.render(context, client, messages, closeLogBottomY, closeScrollOffset, progress, null)
 
         val screenWidth = context.guiWidth()
         val screenHeight = context.guiHeight()
@@ -78,7 +83,7 @@ object ChatScreenAnimation {
     }
 
     private fun closeVisibility(now: Long): Float {
-        if (!closing) return 0f
+        if (closingMessages == null) return 0f
         val durationMs = NiChatClient.config.chatLog.logOpenAnimationMs
         if (durationMs <= 0L) return 0f
         val elapsed = (now - closeStartNano).toDouble() / TimeUnit.MILLISECONDS.toNanos(durationMs).toDouble()
