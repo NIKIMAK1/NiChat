@@ -1,5 +1,4 @@
-## Added
-- Scrollbar in the chat history: drag it with the mouse or click the track to jump. Can be turned off in Chat History settings.
-- Translation of your own sent messages: enable "Translate My Sent Messages" and set the send language (e.g. `en`). If translation fails, the original message is sent.
-- Classic message style (General → Message Style) that looks like the vanilla chat: same width, position, line height, scrollbar and popup behavior, following the game's chat width, height and opacity options.
-- Optional NiChat formatting and player heads for the classic style, toggled separately.
+## Updated
+- Ported NiChat to Minecraft 26.4.1.
+- Updated chat rendering and the settings screen for the new Minecraft GUI API.
+- Updated Fabric Loader to 0.20.1, Fabric API to 0.170.0+26.4.1, and optional Mod Menu support to 22.0.0-rc.2.

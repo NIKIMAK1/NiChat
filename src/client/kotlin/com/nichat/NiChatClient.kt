@@ -10,7 +10,7 @@ import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
@@ -294,7 +294,7 @@ class NiChatClient : ClientModInitializer {
             val tint = Animation.scaleColorAlpha(0xFFFFFFFF.toInt(), alpha)
 
             context.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 x,
                 y,
@@ -309,7 +309,7 @@ class NiChatClient : ClientModInitializer {
                 tint
             )
             context.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 x,
                 y,

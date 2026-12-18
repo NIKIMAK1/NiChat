@@ -109,9 +109,9 @@ class NiChatConfigScreen(
         )
     }
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor) {
         extractMenuBackground(guiGraphics)
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(guiGraphics)
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFF)
     }
 
@@ -502,11 +502,12 @@ class NiChatConfigScreen(
 
         private val widgets = listOfNotNull(left.widget, right?.widget)
 
-        override fun extractContent(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, hovered: Boolean, partialTick: Float) {
-            renderItem(guiGraphics, left, if (right == null) getContentXMiddle() - (left.width + 14) / 2 else getContentX() + 6, getContentY(), mouseX, mouseY, partialTick)
+        override fun extractContent(guiGraphics: GuiGraphicsExtractor, hovered: Boolean) {
+            val leftX = if (right == null) getContentXMiddle() - (left.width + 14) / 2 else getContentX() + 6
+            renderItem(guiGraphics, left, leftX, getContentY())
 
             if (right != null) {
-                renderItem(guiGraphics, right, getContentRight() - right.width - 20, getContentY(), mouseX, mouseY, partialTick)
+                renderItem(guiGraphics, right, getContentRight() - right.width - 20, getContentY())
             }
         }
 
@@ -514,15 +515,7 @@ class NiChatConfigScreen(
 
         override fun narratables(): List<NarratableEntry> = widgets
 
-        private fun renderItem(
-            guiGraphics: GuiGraphicsExtractor,
-            item: EntryItem,
-            x: Int,
-            y: Int,
-            mouseX: Int,
-            mouseY: Int,
-            partialTick: Float
-        ) {
+        private fun renderItem(guiGraphics: GuiGraphicsExtractor, item: EntryItem, x: Int, y: Int) {
             val boxWidth = item.width + 14
             guiGraphics.fill(x, y, x + boxWidth, y + 38, 0x5A101318)
             guiGraphics.fill(x, y, x + boxWidth, y + 1, 0x90FFFFFF.toInt())
@@ -536,7 +529,7 @@ class NiChatConfigScreen(
 
             item.widget.setX(x + 7)
             item.widget.setY(y + 18)
-            item.widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+            item.widget.extractRenderState(guiGraphics)
         }
     }
 }

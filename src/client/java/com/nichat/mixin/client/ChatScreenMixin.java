@@ -23,9 +23,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,8 +38,8 @@ import java.util.List;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
 
-    @Shadow @Final @Mutable protected EditBox input;
-    @Shadow protected CommandSuggestions commandSuggestions;
+    @Shadow protected EditBox input;
+    @Shadow private CommandSuggestions commandSuggestions;
 
     @Unique private double scrollOffset = 0.0;
     @Unique private double totalContentHeight = 0.0;
@@ -102,7 +100,7 @@ public abstract class ChatScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void onRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void onRender(GuiGraphicsExtractor context, CallbackInfo ci) {
         this.nichat_openVisibility = Math.min(1.0f, this.nichat_openStartVisibility + Animation.linear(
                 System.nanoTime() - this.nichat_openTimeNano,
                 this.nichat_config.getLogOpenAnimationMs()
@@ -115,12 +113,12 @@ public abstract class ChatScreenMixin extends Screen {
         context.pose().pushMatrix();
         context.pose().translate(0.0f, ChatScreenAnimation.offsetFor(this.nichat_openProgress));
 
-        nichat_renderCustomChatHistory(context, mouseX, mouseY);
-        nichat_renderScrollbar(context, mouseX, mouseY);
+        nichat_renderCustomChatHistory(context);
+        nichat_renderScrollbar(context);
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
-    private void onRenderEnd(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void onRenderEnd(GuiGraphicsExtractor context, CallbackInfo ci) {
         ChatScreenAnimation.setFadingInput(null);
         context.pose().popMatrix();
     }
@@ -264,11 +262,11 @@ public abstract class ChatScreenMixin extends Screen {
     }
 
     @Unique
-    private void nichat_renderScrollbar(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+    private void nichat_renderScrollbar(GuiGraphicsExtractor context) {
         double[] bar = nichat_scrollbarGeometry();
         if (bar == null) return;
 
-        boolean active = this.nichat_draggingScrollbar || nichat_isOverScrollbar(mouseX, mouseY);
+        boolean active = this.nichat_draggingScrollbar || nichat_isOverScrollbar(context.mouseX(), context.mouseY());
         int left = MessageLayout.scrollbarLeftX(this.width);
         int right = MessageLayout.scrollbarRightX(this.width);
         float opacity = this.nichat_openProgress;
@@ -288,7 +286,7 @@ public abstract class ChatScreenMixin extends Screen {
     }
 
     @Unique
-    private void nichat_renderCustomChatHistory(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+    private void nichat_renderCustomChatHistory(GuiGraphicsExtractor context) {
         nichat_recalculateTotalContentHeight();
         if (this.input == null) return;
 

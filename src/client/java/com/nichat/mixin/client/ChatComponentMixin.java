@@ -62,7 +62,7 @@ public class ChatComponentMixin {
     }
 
     @Inject(
-            method = "extractRenderState",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
             at = @At("HEAD"),
             cancellable = true
     )
@@ -70,8 +70,6 @@ public class ChatComponentMixin {
             GuiGraphicsExtractor context,
             Font font,
             int currentTick,
-            int mouseX,
-            int mouseY,
             DisplayMode displayMode,
             boolean focused,
             CallbackInfo ci
